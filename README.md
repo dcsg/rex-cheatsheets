@@ -1,0 +1,157 @@
+# Rex Cheatsheets
+
+Browse prompts, Markdown files and skill references in one floating [Rex](https://www.superlogical.com/rex) picker. You start with **Prompts** and **Skills**. **Docs** appears when you add a Markdown file. Each tab remembers its search and selection until you close the picker.
+
+You can [install it yourself](#install) or [copy a prompt for your assistant](#prompts-for-your-assistant).
+
+## Install
+
+Use a version of Rex that supports Lua block plugins. The tests use Rex 1.1.0-preview.2 on Linux. Install on the machine that runs the Rex server.
+
+These examples use the default Rex paths on macOS and Linux. If you set `XDG_CONFIG_HOME`, replace `~/.config` with that directory. If you set `REX_CONFIG`, edit the Lua file it names and put `plugins/` beside it. Your personal files still live under the Rex configuration directory.
+
+Copy the clone URL from this repository's **Code** menu and replace `REPOSITORY_URL` below.
+
+```sh
+git clone --branch v1.0.0 --depth 1 REPOSITORY_URL ~/.config/rex/plugins/cheatsheets
+```
+
+Add these lines to `~/.config/rex/init.lua`. Load Cheatsheets only once. If another plugin uses these keys, choose different shortcuts or omit the bindings.
+
+```lua
+require("plugins.cheatsheets")
+rex.bind("ctrl+cmd+p", "prompts_cheatsheet")
+rex.bind("ctrl+cmd+s", "skills_cheatsheet")
+```
+
+Save open drafts, then run `rex config check && rex config reload`. You can also open the picker from a Rex pane with `rex do prompts_cheatsheet`.
+
+### Existing installations
+
+You can keep your existing checkout and loader. If you switch to the new layout, replace the old loader line and keep your key bindings.
+
+The Markdown tab is now called **Docs**. To keep reading your files from `~/.config/rex/guides/`, [configure a custom tab](#configure-tabs) for that folder or copy your files into `~/.config/rex/cheatsheets/docs/`. The plugin leaves the old folder alone.
+
+## Prompts for your assistant
+
+### Install alongside my other plugins
+
+```text
+Help me install Rex Cheatsheets v1.0.0 on the machine running my Rex server.
+Ask me for the repository URL if you need it. Follow its README. Check my
+active Rex config for an existing installation and shortcut conflicts. Show me
+the proposed changes first. Preserve my plugins, bindings and personal files.
+After I approve, install it and run rex config check. If it passes, let me save
+open drafts before reloading. Show me how to open the picker and undo the install.
+```
+
+### Create my first cheatsheet
+
+```text
+Ask me to describe a task I repeat and give two examples. Use only what I share.
+Draft three reusable prompts for that task. Give each a short name and say
+when to use it. Show me the Markdown with a # section, a ## heading per
+prompt, a > note, a blank line and the text to paste. Leave out secrets.
+Find the source of my Rex Cheatsheets Prompts tab and show me the path.
+After I approve, add the entries without replacing or duplicating existing
+ones. Skip Git sync. Show me how to find and preview a prompt in Rex.
+```
+
+## Try it
+
+1. With the example bindings and prompts, press **Ctrl+Cmd+P**, then **j** to select **Trace a request**.
+2. Press **/**, type `request` and press **Enter** to keep the filter. Press **Esc** to clear it.
+3. Press **Tab** to browse the next tab. Press **Shift+Tab** to return to your prompt.
+4. Press **Enter** on a prompt to paste its body into the original pane. Review the text before sending it.
+
+| Action | Keys |
+| --- | --- |
+| Switch tabs | Tab, Shift+Tab, left/right, 1–9 or click a tab |
+| Select an item | j/k, up/down, wheel or click |
+| Filter | / to search, Enter to keep, Esc to cancel or clear |
+| Jump to the first or last item | g or G, Home or End |
+| Scroll the preview | Space or b, or wheel over the preview |
+| Read a document | Enter to open, j/k for lines, d/u for pages, g/G for top and bottom |
+| Copy a prompt or reference name | c |
+| Add, edit or delete a prompt | n, e or d. Confirm deletion with y |
+| Edit a prompt | Enter advances or adds a line. Up/down moves between lines. Ctrl+D saves. Esc twice discards the draft |
+| Go back or close | Esc or q outside the editor |
+
+The shortcuts toggle the picker. While editing, pressing a shortcut leaves the draft open. If the pane lacks bracketed paste, the picker refuses multiline pastes. Use **c** to copy the text instead.
+
+## Your files
+
+Keep personal files outside the plugin checkout. Reopen the picker to see changes you made elsewhere.
+
+| Tab | Default source | Format |
+| --- | --- | --- |
+| Prompts | `~/.config/rex/cheatsheets/prompts.md` | [Markdown sections and prompts](defaults/prompts.md) |
+| Docs | `~/.config/rex/cheatsheets/docs/` | Markdown files |
+| Skills | `~/.config/rex/cheatsheets/skills.txt` or the bundled table | [Reference cards](defaults/skills.txt) |
+
+### Add a prompt
+
+On first open, the plugin copies the starter prompts if the default file is missing. Press **n** in Prompts. Enter a section, a name, an optional note and the text to paste. Press **Ctrl+D** to save.
+
+You can also edit `prompts.md` directly. Use `#` for a section and `##` for a prompt. The optional note takes the form `when | result | usage`. Only the body goes to the target pane. Put literal Markdown headings inside a fenced code block.
+
+```markdown
+# Review
+
+## Check examples
+> Before publishing. | A list of stale examples.
+
+Compare each example with the current interface.
+```
+
+### Read your Markdown files
+
+Save a file such as `release.md` in `~/.config/rex/cheatsheets/docs/`. Reopen the picker and select **Docs**. Press **Enter** to read the file and **Esc** to return to the list. You can also run `rex do prompt_guide topic=release` from a Rex pane.
+
+The viewer scans eight directory levels, skips hidden entries and symlinks, and reads up to 64 KiB per document. When no Markdown files remain, the tab disappears the next time you open the picker.
+
+### Customize skill cards
+
+Use `@ ` for a section, `# ` for a group and `name|when|what` for each card. These entries are text references. Selecting one does not run code.
+
+The Rex server environment variables `PROMPTS_FILE` and `SKILLS_FILE` override the default paths and disable the corresponding starter files. Each file has a 256 KiB limit.
+
+## Configure tabs
+
+Replace the `require` line in the installation example with this configuration. Keep the key bindings. This list replaces the default tabs. Give each a unique name. You can have several tabs of the same type.
+
+```lua
+require("plugins.cheatsheets").setup({
+  tabs = {
+    { name = "Prompts", type = "prompts", source = "~/notes/prompts.md" },
+    { name = "Docs", type = "markdown", source = "~/notes/docs" },
+    { name = "Runbooks", type = "markdown", source = "~/notes/runbooks" },
+    { name = "Skills", type = "skills", source = "~/notes/skills.txt" },
+  },
+})
+```
+
+Use absolute paths or `~/` for sources and absolute paths for fallback directories. Reload the Rex configuration when you change tab definitions.
+
+## Saving and sync
+
+The editor uses `mktemp` in the prompts directory and replaces the file on save. Point the source at the real file to edit a symlinked prompt list. Avoid editing the same file from two places. If the file changed on disk, press **Ctrl+Y** to copy your draft as Markdown before reopening the picker.
+
+Git sync is **off by default**. Only enable it for a trusted checkout with the intended upstream. Set `REX_CHEATSHEETS_SYNC=1` in the Rex server environment. Press **s**, then **y** to commit the prompt file, merge upstream and push the branch. This can publish other local commits too.
+
+## Development
+
+The [Linux workflow](.github/workflows/ci.yml) lists the tools and versions. Install the tools on your PATH or in `ci-tools/bin` under the clone's shared Git directory.
+
+1. Run `make hooks` once per clone to install the local push guard.
+2. Run `make check` while editing to check the working tree.
+3. After committing, run `make ci`. It runs `make check` in a temporary detached checkout of the current commit. It uses a fresh home directory and still runs code on your machine, so use it only with trusted code.
+4. Push your branch and open a pull request. Run `make ci` again after amending or rebasing.
+
+The hook rejects direct updates and deletions of `main`. For each other branch or tag you push, it checks that the target commit passed locally. The `ci-passed` file in the shared Git directory records successful commit IDs across worktrees. These checks apply only to clones with the hook installed.
+
+For just the plugin tests, run `sh tests/run.sh` with Rex, Lua and Python 3.11 or newer. Tests use temporary homes and isolated Rex servers.
+
+## License
+
+[MIT](LICENSE).

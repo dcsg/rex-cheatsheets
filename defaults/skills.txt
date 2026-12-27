@@ -1,0 +1,12 @@
+@ Development
+# Investigation
+Trace a request|Follow a value across a system.|Start at the entry point. Record each transformation and the final output.
+Reduce a failure|A bug has too many moving parts.|Keep the failing check. Remove one input or dependency at a time until the failure disappears.
+Compare runs|A test fails only sometimes.|Record the inputs, order and environment for a passing run and a failing run.
+# Review
+Read a patch|Review someone else's change.|Check the behavior first. Follow the happy path and one failure path through the diff.
+Design a test|A requirement is unclear.|Choose an input, an observable result and a boundary case.
+@ Communication
+# Delivery
+Write a handoff|Someone else will continue the work.|Give the current state, the last check you ran and one useful next step.
+Explain a release|Users need to know what changed.|Describe the visible change and any action a user needs to take.

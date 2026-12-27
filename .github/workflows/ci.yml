@@ -1,0 +1,39 @@
+name: CI
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+
+      - name: Install check tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 liblua5.4-dev luarocks shellcheck
+          luarocks --lua-version=5.4 --tree="$RUNNER_TEMP/rocks" install luacheck 1.2.0-1
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install ruff==0.17.8 vulture==2.16 lefthook==2.3.3
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/rocks/bin" >> "$GITHUB_PATH"
+
+      - name: Verify and unpack Rex 1.1.0-preview.2
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o rex.pkg.tar.zst \
+            https://pkgs.superlogical.com/rex/arch/preview/x86_64/rex-1.1.0preview2-1-x86_64.pkg.tar.zst
+          echo 'd1d72d513fb60c2af3008d827b353155f646b596169cc600b3d3ff3ed7783a33  rex.pkg.tar.zst' | sha256sum -c -
+          tar -xf rex.pkg.tar.zst usr/bin/rex
+          echo "$RUNNER_TEMP/usr/bin" >> "$GITHUB_PATH"
+
+      - run: make check

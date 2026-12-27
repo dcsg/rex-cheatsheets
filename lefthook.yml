@@ -1,0 +1,8 @@
+assert_lefthook_installed: true
+glob_matcher: doublestar
+
+pre-push:
+  scripts:
+    "guard-main.sh":
+      runner: sh
+      use_stdin: true
