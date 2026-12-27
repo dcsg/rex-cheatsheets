@@ -50,4 +50,19 @@ plugin.setup({ tabs = {
 assert(loadTabs()[1].raw == text)
 assert(loadTabs()[2].items[1].id == "first")
 assert(not pcall(plugin.setup, { tabs = { { name = "Relative", type = "prompts", source = "notes.md" } } }))
+if os.getenv("OS") == "Windows_NT" then
+  assert(dir:match("^%a:"), dir)
+  local windows = {
+    { name = "Notes", type = "markdown", source = [[~\notes]], fallback = [[D:\Shared\docs]] },
+    { name = "Tips", type = "prompts", source = [[\\server\share\team notes.md]] },
+  }
+  plugin.setup({ tabs = windows })
+  assert(windows[1].source == fs.home_dir():gsub("\\", "/") .. "/notes")
+  assert(windows[1].fallback == "D:/Shared/docs")
+  assert(windows[2].source == "//server/share/team notes.md")
+  for _, path in ipairs({ "C:relative.md", [[\relative]], [[\\.\pipe\bad]], [[\\?\C:\file]] }) do
+    local tab = { name = "Invalid", type = "prompts", source = path }
+    assert(not pcall(plugin.setup, { tabs = { tab } }), path)
+  end
+end
 assert(fs.write(dir .. "/verified", "ok"))
