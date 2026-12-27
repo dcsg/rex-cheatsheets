@@ -37,3 +37,63 @@ jobs:
           echo "$RUNNER_TEMP/usr/bin" >> "$GITHUB_PATH"
 
       - run: make check
+
+  platform:
+    name: Rex on ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-amd64
+            sha256: ab85c902bfbc138f8b9b118be45494f0118d4eb077ad7e0507d19c1988c70916
+          - runner: macos-15
+            target: darwin-arm64
+            sha256: d03d35c9a4f5c390a045e8e47f149b46d44baf1bacae6a1b0db926e8a0dbebfd
+          - runner: windows-2025
+            target: windows-amd64
+            sha256: 11af8915edcacc00020c2abcee2aa64f39d3db0f4fdd646fc7672a0081169d1c
+          - runner: ubuntu-24.04
+            target: freebsd-amd64
+            sha256: ccdf5a12b20931ee537f0636c10e86025044ed983ade03bfbeb549b272c8900e
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+
+      - name: Verify and unpack Rex 1.1.0-preview.4
+        shell: pwsh
+        env:
+          TARGET: ${{ matrix.target }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          $build = '7d21151e83b8e4add3ca8c690a676058c9d47a90'
+          $url = "https://blob.superlogical.com/download/rex/preview/$build/rex-$env:TARGET.zip"
+          Invoke-WebRequest $url -OutFile rex.zip -MaximumRetryCount 3
+          if ((Get-FileHash rex.zip).Hash -ne $env:SHA256) { throw 'Rex checksum mismatch' }
+          $exe = if ($IsWindows) { 'rex.exe' } else { 'rex' }
+          $zip = [IO.Compression.ZipFile]::OpenRead("$PWD/rex.zip")
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry($exe), "$PWD/$exe")
+          $zip.Dispose()
+          Remove-Item rex.zip
+          if (!$IsWindows) { chmod +x ./rex }
+
+      - name: Check native file operations
+        if: matrix.target != 'freebsd-amd64'
+        shell: bash
+        run: sh tests/platform.sh ./rex
+
+      - name: Start FreeBSD
+        if: matrix.target == 'freebsd-amd64'
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e
+        with:
+          operating_system: freebsd
+          version: '14.4'
+          sync_files: runner-to-vm
+
+      - name: Check FreeBSD file operations
+        if: matrix.target == 'freebsd-amd64'
+        shell: cpa.sh {0}
+        run: sh tests/platform.sh ./rex

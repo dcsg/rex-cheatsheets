@@ -1,5 +1,5 @@
 return function(path)
-  local dir, name = path:match("^(.+)/([^/]+)$")
+  local dir, name = path:match("^(.*/)([^/]+)$")
   local info = rex.fs.stat(path)
   if not dir or not info or info.size == 0 then
     return { error = "Missing or empty prompts file" }
