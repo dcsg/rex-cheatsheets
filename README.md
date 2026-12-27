@@ -2,7 +2,64 @@
 
 Browse prompts, Markdown files and skill references in one floating [Rex](https://www.superlogical.com/rex) picker. You start with **Prompts** and **Skills**. **Docs** appears when you add a Markdown file. Each tab remembers its search and selection until you close the picker.
 
-You can [install it yourself](#install) or [copy a prompt for your assistant](#prompts-for-your-assistant).
+[Install Rex Cheatsheets](#install) · [Copy a setup prompt](#prompts-for-your-assistant) · [Try the picker](#try-it)
+
+## Watch the walkthrough
+
+One click on Pay produced two receipts. Did checkout save two orders or send one email twice? Follow the investigation, save a prompt to trace a retry and add a **Playbooks** tab for the regression test.
+
+[**Watch the video (1:10, MP4)**](docs/demo/walkthrough.mp4?raw=true) · [English captions](docs/demo/walkthrough.vtt) · [Try the examples (ZIP)](docs/demo/rex-cheatsheets-demo.zip?raw=true)
+
+[![Rex Cheatsheets showing prompts grouped by Investigate, Implement and Review, with a preview of Trace a request](docs/demo/prompts.png)](docs/demo/walkthrough.mp4?raw=true)
+
+<details>
+<summary>Follow along in screenshots</summary>
+
+The demo uses fictional prompts, skill cards and Markdown files from the ZIP. Keep your existing files and copy only the entries you want.
+
+**0:07 · Find a debugging checklist**
+
+Press **Tab** to switch to Docs and **Enter** to read the checklist.
+
+![Debugging checklist with steps to describe the failure, ask for evidence and verify the fix](docs/demo/docs.png)
+
+Press **Esc** to return to the list, then **Tab** to browse Skills.
+
+![Trace a retry skill card suggesting a comparison of the two requests](docs/demo/skills.png)
+
+**0:19 · Save a prompt**
+
+Back in Prompts, press **n**. Use **Enter** to move between fields. In the prompt body, press **Enter** between lines and **Ctrl+D** to save.
+
+```text
+We saved the order, but the client timed out.
+Trace a retry with the same request ID.
+What stops a second insert? Show me the code.
+```
+
+![New prompt asking whether a retry after a timeout can create a second order](docs/demo/editor.png)
+
+Press **/**, type `retry` and press **Enter** to keep the filter. If your original pane supports bracketed paste, press **Enter** again to paste all three lines. Otherwise, press **c** to copy the prompt.
+
+![Search results showing only the saved Trace a retry prompt](docs/demo/search.png)
+
+**0:42 · Add a tab**
+
+[Configure your tabs](#configure-tabs) and include **Playbooks**. Run `rex config check`, save any open drafts and run `rex config reload`.
+
+![Lua configuration with a fourth tab named Playbooks pointing to a Markdown folder](docs/demo/config.png)
+
+**0:55 · Add the first playbook**
+
+Save `retries.md` in `~/.config/rex/cheatsheets/playbooks/`. The tab stays hidden until the folder contains a Markdown file.
+
+![Markdown source for a checklist that simulates a timeout and retries the same order](docs/demo/source.png)
+
+Reopen the picker. With all four example tabs visible, press **4** and then **Enter** to read the checklist.
+
+![Playbooks tab displaying the retry checklist and its check that only one order exists](docs/demo/playbooks.png)
+
+</details>
 
 ## Install
 
@@ -10,10 +67,10 @@ Use a version of Rex that supports Lua block plugins. The tests use Rex 1.1.0-pr
 
 These examples use the default Rex paths on macOS and Linux. If you set `XDG_CONFIG_HOME`, replace `~/.config` with that directory. If you set `REX_CONFIG`, edit the Lua file it names and put `plugins/` beside it. Your personal files still live under the Rex configuration directory.
 
-Copy the clone URL from this repository's **Code** menu and replace `REPOSITORY_URL` below.
+For a new installation, clone the [v1.0.0 release](https://github.com/dcsg/rex-cheatsheets/tree/v1.0.0) into the plugins directory. If you already have a checkout, see [Existing installations](#existing-installations).
 
 ```sh
-git clone --branch v1.0.0 --depth 1 REPOSITORY_URL ~/.config/rex/plugins/cheatsheets
+git clone --branch v1.0.0 --depth 1 https://github.com/dcsg/rex-cheatsheets.git ~/.config/rex/plugins/cheatsheets
 ```
 
 Add these lines to `~/.config/rex/init.lua`. Load Cheatsheets only once. If another plugin uses these keys, choose different shortcuts or omit the bindings.
@@ -37,10 +94,12 @@ The Markdown tab is now called **Docs**. To keep reading your files from `~/.con
 ### Install alongside my other plugins
 
 ```text
-Help me install Rex Cheatsheets v1.0.0 on the machine running my Rex server.
-Ask me for the repository URL if you need it. Follow its README. Check my
-active Rex config for an existing installation and shortcut conflicts. Show me
-the proposed changes first. Preserve my plugins, bindings and personal files.
+Help me install Rex Cheatsheets v1.0.0 from https://github.com/dcsg/rex-cheatsheets
+on the machine running my Rex server. Use the v1.0.0 tag and follow the README at
+https://github.com/dcsg/rex-cheatsheets/blob/v1.0.0/README.md
+
+Check my active Rex config for an existing installation and shortcut conflicts.
+Show me the proposed changes first. Preserve my plugins, bindings and personal files.
 After I approve, install it and run rex config check. If it passes, let me save
 open drafts before reloading. Show me how to open the picker and undo the install.
 ```
@@ -48,6 +107,9 @@ open drafts before reloading. Show me how to open the picker and undo the instal
 ### Create my first cheatsheet
 
 ```text
+Help me create prompts for Rex Cheatsheets using the format documented at
+https://github.com/dcsg/rex-cheatsheets/blob/v1.0.0/README.md#add-a-prompt
+
 Ask me to describe a task I repeat and give two examples. Use only what I share.
 Draft three reusable prompts for that task. Give each a short name and say
 when to use it. Show me the Markdown with a # section, a ## heading per
@@ -121,17 +183,19 @@ The Rex server environment variables `PROMPTS_FILE` and `SKILLS_FILE` override t
 Replace the `require` line in the installation example with this configuration. Keep the key bindings. This list replaces the default tabs. Give each a unique name. You can have several tabs of the same type.
 
 ```lua
+local dir = "~/.config/rex/cheatsheets/"
+
 require("plugins.cheatsheets").setup({
   tabs = {
-    { name = "Prompts", type = "prompts", source = "~/notes/prompts.md" },
-    { name = "Docs", type = "markdown", source = "~/notes/docs" },
-    { name = "Runbooks", type = "markdown", source = "~/notes/runbooks" },
-    { name = "Skills", type = "skills", source = "~/notes/skills.txt" },
+    { name = "Prompts",   type = "prompts",  source = dir .. "prompts.md" },
+    { name = "Docs",      type = "markdown", source = dir .. "docs" },
+    { name = "Skills",    type = "skills",   source = dir .. "skills.txt" },
+    { name = "Playbooks", type = "markdown", source = dir .. "playbooks" },
   },
 })
 ```
 
-Use absolute paths or `~/` for sources and absolute paths for fallback directories. Reload the Rex configuration when you change tab definitions.
+This example uses your own `prompts.md` and `skills.txt`. If you use the bundled skill cards, copy [skills.txt](defaults/skills.txt) to the configured path first. Use absolute paths or `~/` for sources. Check and reload Rex after changing tab definitions. To add another playbook, save a Markdown file in the `playbooks` folder and reopen the picker.
 
 ## Saving and sync
 
