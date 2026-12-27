@@ -1,73 +1,76 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.292
+00:00:00.000 --> 00:00:04.292
 Ctrl + Cmd + P   Browse prompts for coding agents
 
-00:00:03.292 --> 00:00:05.375
+00:00:04.292 --> 00:00:07.375
 j   Preview a debugging prompt
 
-00:00:05.375 --> 00:00:06.833
+00:00:07.375 --> 00:00:08.833
 Tab   Switch to your Markdown files
 
-00:00:06.833 --> 00:00:10.083
+00:00:08.833 --> 00:00:12.083
 Enter   Read the debugging checklist
 
-00:00:10.083 --> 00:00:12.250
+00:00:12.083 --> 00:00:14.250
 Esc → Tab   Go back and switch to Skills
 
-00:00:12.250 --> 00:00:15.333
+00:00:14.250 --> 00:00:17.333
 j   Investigate a duplicate order
 
-00:00:15.333 --> 00:00:16.792
+00:00:17.333 --> 00:00:18.792
 Tab   Return to Prompts
 
-00:00:16.792 --> 00:00:19.083
+00:00:18.792 --> 00:00:21.083
 n   Add a prompt to Investigate
 
-00:00:19.083 --> 00:00:21.000
+00:00:21.083 --> 00:00:23.000
 Enter   Give the prompt a name
 
-00:00:21.000 --> 00:00:22.875
+00:00:23.000 --> 00:00:24.875
 Enter   Describe when to use it
 
-00:00:22.875 --> 00:00:23.792
-Enter   Write the instructions for your agent
+00:00:24.875 --> 00:00:26.375
+Enter   Describe what happened
 
-00:00:23.792 --> 00:00:26.542
-Ask for evidence from the code
+00:00:26.375 --> 00:00:27.958
+Enter   Specify which request to trace
 
-00:00:26.542 --> 00:00:29.083
+00:00:27.958 --> 00:00:30.875
+Enter   Ask for evidence from the code
+
+00:00:30.875 --> 00:00:33.417
 Ctrl + D   Save the new prompt
 
-00:00:29.083 --> 00:00:30.625
+00:00:33.417 --> 00:00:34.958
 Esc → Ctrl+Cmd+P → /   Reopen the picker and search
 
-00:00:30.625 --> 00:00:32.583
+00:00:34.958 --> 00:00:36.917
 retry   Search for your new prompt
 
-00:00:32.583 --> 00:00:34.083
+00:00:36.917 --> 00:00:38.417
 Enter   Apply the filter
 
-00:00:34.083 --> 00:00:37.375
+00:00:38.417 --> 00:00:42.375
 Enter   Paste into the scratchpad
 
-00:00:37.375 --> 00:00:44.167
+00:00:42.375 --> 00:00:49.167
 Add a Playbooks tab to your Rex config · ~/.config/rex/init.lua
 
-00:00:44.167 --> 00:00:47.750
+00:00:49.167 --> 00:00:52.750
 Check and reload the configuration · rex config check &amp;&amp; rex config reload
 
-00:00:47.750 --> 00:00:50.417
+00:00:52.750 --> 00:00:55.417
 Ctrl + Cmd + P   Empty Markdown tabs stay hidden
 
-00:00:50.417 --> 00:00:56.125
+00:00:55.417 --> 00:01:01.125
 Save your first playbook as Markdown · ~/.config/rex/cheatsheets/playbooks/retries.md
 
-00:00:56.125 --> 00:00:58.542
+00:01:01.125 --> 00:01:03.542
 Esc → Ctrl+Cmd+P   Reopen the picker to see Playbooks
 
-00:00:58.542 --> 00:01:00.583
+00:01:03.542 --> 00:01:05.583
 4   Jump to the new tab
 
-00:01:00.583 --> 00:01:04.667
+00:01:05.583 --> 00:01:09.667
 Enter   Open your retry checklist
