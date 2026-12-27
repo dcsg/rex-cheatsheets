@@ -6,9 +6,9 @@ Browse prompts, Markdown files and skill references in one floating [Rex](https:
 
 ## Watch the walkthrough
 
-An order appears twice after a timeout. See how to save a prompt that asks a coding agent to trace the retry, then add a **Playbooks** tab for the regression test.
+One click on Pay produced two receipts. Did checkout save two orders or send one email twice? Follow the investigation, save a prompt to trace a retry and add a **Playbooks** tab for the regression test.
 
-[**Watch the video (1:05, MP4)**](docs/demo/walkthrough.mp4?raw=true) · [English captions](docs/demo/walkthrough.vtt) · [Try the examples (ZIP)](docs/demo/rex-cheatsheets-demo.zip?raw=true)
+[**Watch the video (1:10, MP4)**](docs/demo/walkthrough.mp4?raw=true) · [English captions](docs/demo/walkthrough.vtt) · [Try the examples (ZIP)](docs/demo/rex-cheatsheets-demo.zip?raw=true)
 
 [![Rex Cheatsheets showing prompts grouped by Investigate, Implement and Review, with a preview of Trace a request](docs/demo/prompts.png)](docs/demo/walkthrough.mp4?raw=true)
 
@@ -17,7 +17,7 @@ An order appears twice after a timeout. See how to save a prompt that asks a cod
 
 The demo uses fictional prompts, skill cards and Markdown files from the ZIP. Keep your existing files and copy only the entries you want.
 
-**0:05 · Find a debugging checklist**
+**0:07 · Find a debugging checklist**
 
 Press **Tab** to switch to Docs and **Enter** to read the checklist.
 
@@ -27,23 +27,29 @@ Press **Esc** to return to the list, then **Tab** to browse Skills.
 
 ![Trace a retry skill card suggesting a comparison of the two requests](docs/demo/skills.png)
 
-**0:17 · Save a prompt**
+**0:19 · Save a prompt**
 
-Back in Prompts, press **n**. Use **Enter** to move between fields and **Ctrl+D** to save.
+Back in Prompts, press **n**. Use **Enter** to move between fields. In the prompt body, press **Enter** between lines and **Ctrl+D** to save.
+
+```text
+We saved the order, but the client timed out.
+Trace a retry with the same request ID.
+What stops a second insert? Show me the code.
+```
 
 ![New prompt asking whether a retry after a timeout can create a second order](docs/demo/editor.png)
 
-Press **/**, type `retry` and press **Enter** to keep the filter. Press **Enter** again to paste the prompt into your original pane.
+Press **/**, type `retry` and press **Enter** to keep the filter. If your original pane supports bracketed paste, press **Enter** again to paste all three lines. Otherwise, press **c** to copy the prompt.
 
 ![Search results showing only the saved Trace a retry prompt](docs/demo/search.png)
 
-**0:37 · Add a tab**
+**0:42 · Add a tab**
 
 [Configure your tabs](#configure-tabs) and include **Playbooks**. Run `rex config check`, save any open drafts and run `rex config reload`.
 
 ![Lua configuration with a fourth tab named Playbooks pointing to a Markdown folder](docs/demo/config.png)
 
-**0:50 · Add the first playbook**
+**0:55 · Add the first playbook**
 
 Save `retries.md` in `~/.config/rex/cheatsheets/playbooks/`. The tab stays hidden until the folder contains a Markdown file.
 
