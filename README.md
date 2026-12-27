@@ -63,17 +63,33 @@ Reopen the picker. With all four example tabs visible, press **4** and then **En
 
 ## Install
 
-Use a version of Rex that supports Lua block plugins. The tests use Rex 1.1.0-preview.2 on Linux. Install on the machine that runs the Rex server.
+Install on the machine that runs the Rex server. Use a version of Rex that supports Lua block plugins. The [CI workflow](.github/workflows/ci.yml) checks file operations with Rex 1.1.0-preview.4 on Linux, macOS, Windows and FreeBSD. The interactive picker tests run on Linux.
 
-These examples use the default Rex paths on macOS and Linux. If you set `XDG_CONFIG_HOME`, replace `~/.config` with that directory. If you set `REX_CONFIG`, edit the Lua file it names and put `plugins/` beside it. Your personal files still live under the Rex configuration directory.
+For an existing checkout, see [Existing installations](#existing-installations). If you set `REX_CONFIG`, edit that file and put `plugins/` beside it. Personal files still live under the Rex configuration directory.
 
-For a new installation, clone the [v1.0.0 release](https://github.com/dcsg/rex-cheatsheets/tree/v1.0.0) into the plugins directory. If you already have a checkout, see [Existing installations](#existing-installations).
+### Linux, macOS and FreeBSD
+
+For a fresh install, use the following command. If you set `XDG_CONFIG_HOME`, replace `~/.config` with that directory.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/dcsg/rex-cheatsheets.git ~/.config/rex/plugins/cheatsheets
+git clone --depth 1 https://github.com/dcsg/rex-cheatsheets.git ~/.config/rex/plugins/cheatsheets
 ```
 
-Add these lines to `~/.config/rex/init.lua`. Load Cheatsheets only once. If another plugin uses these keys, choose different shortcuts or omit the bindings.
+Edit `~/.config/rex/init.lua`.
+
+### Windows
+
+Use the current branch for Windows support. The v1.0.0 tag assumes Unix paths. Run this command in PowerShell.
+
+```powershell
+git clone --depth 1 https://github.com/dcsg/rex-cheatsheets.git "$env:APPDATA\rex\plugins\cheatsheets"
+```
+
+Edit `%APPDATA%\rex\init.lua`. In the rest of this guide, use `%APPDATA%\rex` wherever you see `~/.config/rex`. In Lua, use forward slashes, for example `local dir = os.getenv("APPDATA") .. "/rex/cheatsheets/"`.
+
+### Load the plugin
+
+Load Cheatsheets once. The sample shortcuts use the Mac Command key. Choose shortcuts for your client or omit the bindings and use `rex do prompts_cheatsheet`.
 
 ```lua
 require("plugins.cheatsheets")
@@ -81,7 +97,7 @@ rex.bind("ctrl+cmd+p", "prompts_cheatsheet")
 rex.bind("ctrl+cmd+s", "skills_cheatsheet")
 ```
 
-Save open drafts, then run `rex config check && rex config reload`. You can also open the picker from a Rex pane with `rex do prompts_cheatsheet`.
+Run `rex config check`. If it passes, save open drafts and run `rex config reload`.
 
 ### Existing installations
 
@@ -94,9 +110,9 @@ The Markdown tab is now called **Docs**. To keep reading your files from `~/.con
 ### Install alongside my other plugins
 
 ```text
-Help me install Rex Cheatsheets v1.0.0 from https://github.com/dcsg/rex-cheatsheets
-on the machine running my Rex server. Use the v1.0.0 tag and follow the README at
-https://github.com/dcsg/rex-cheatsheets/blob/v1.0.0/README.md
+Help me install Rex Cheatsheets from https://github.com/dcsg/rex-cheatsheets
+on the machine running my Rex server. Check the server OS and follow the
+installation steps at https://github.com/dcsg/rex-cheatsheets#install
 
 Check my active Rex config for an existing installation and shortcut conflicts.
 Show me the proposed changes first. Preserve my plugins, bindings and personal files.
@@ -108,7 +124,7 @@ open drafts before reloading. Show me how to open the picker and undo the instal
 
 ```text
 Help me create prompts for Rex Cheatsheets using the format documented at
-https://github.com/dcsg/rex-cheatsheets/blob/v1.0.0/README.md#add-a-prompt
+https://github.com/dcsg/rex-cheatsheets#add-a-prompt
 
 Ask me to describe a task I repeat and give two examples. Use only what I share.
 Draft three reusable prompts for that task. Give each a short name and say
@@ -199,13 +215,13 @@ This example uses your own `prompts.md` and `skills.txt`. If you use the bundled
 
 ## Saving and sync
 
-The editor uses `mktemp` in the prompts directory and replaces the file on save. Point the source at the real file to edit a symlinked prompt list. Avoid editing the same file from two places. If the file changed on disk, press **Ctrl+Y** to copy your draft as Markdown before reopening the picker.
+The editor creates a temporary file beside the prompts file and replaces the original on save. It uses `mktemp` on Unix and Windows PowerShell on Windows. The new file inherits directory permissions on Windows, so keep personal prompts in a private folder. Point the source at the real file to edit a symlinked prompt list. Avoid editing the same file from two places. If the file changed on disk, press **Ctrl+Y** to copy your draft as Markdown before reopening the picker.
 
 Git sync is **off by default**. Only enable it for a trusted checkout with the intended upstream. Set `REX_CHEATSHEETS_SYNC=1` in the Rex server environment. Press **s**, then **y** to commit the prompt file, merge upstream and push the branch. This can publish other local commits too.
 
 ## Development
 
-The [Linux workflow](.github/workflows/ci.yml) lists the tools and versions. Install the tools on your PATH or in `ci-tools/bin` under the clone's shared Git directory.
+The [workflow](.github/workflows/ci.yml) lists the tools and versions. Each platform runs `rex config check` with a disposable configuration to verify plugin registration, first-run setup, saves, stale edits and nested Markdown files. FreeBSD runs in a VM. The Linux job also runs the full suite. Install the tools on your PATH or in `ci-tools/bin` under the clone's shared Git directory.
 
 1. Run `make hooks` once per clone to install the local push guard.
 2. Run `make check` while editing to check the working tree.

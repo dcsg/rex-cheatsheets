@@ -1,12 +1,35 @@
-local root =
-  assert(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.+)/[^/]+$"), "Load Rex Cheatsheets by path")
-local home = os.getenv("HOME")
+local script = debug.getinfo(1, "S").source:gsub("^@", "")
+local windows = package.config:sub(1, 1) == "\\" or script:match("^%a:[/\\]") or script:match("^\\\\")
+local function normalize(path)
+  if windows then
+    return (path:gsub("\\", "/"))
+  end
+  return path
+end
+
+local root = assert(normalize(script):match("^(.+)/[^/]+$"), "Load Rex Cheatsheets by path")
+local home = normalize(assert(os.getenv(windows and "USERPROFILE" or "HOME"), "Missing home directory"))
+
+local function absolute(path)
+  path = normalize(path):gsub("^~/", function() return home .. "/" end)
+  local valid
+  if windows then
+    valid = path:match("^%a:/") or path:match("^//[^/?%.][^/]*/[^/]+")
+  else
+    valid = path:sub(1, 1) == "/"
+  end
+  assert(valid, "Use an absolute path or ~/ for your tab source")
+  return path
+end
+
 local sources = dofile(root .. "/lua/cheatsheets/sources.lua")
 local data
 
 local function defaultTabs()
   local base = os.getenv("XDG_CONFIG_HOME")
-  if not base or base:sub(1, 1) ~= "/" then
+  if windows then
+    base = normalize(assert(os.getenv("APPDATA"), "Missing APPDATA"))
+  elseif not base or base:sub(1, 1) ~= "/" then
     base = home .. "/.config"
   end
   local dir = base .. "/rex/cheatsheets"
@@ -39,12 +62,15 @@ local function setup(config)
     )
     assert(tab.type == "prompts" or tab.type == "markdown" or tab.type == "skills", "Unknown tab type")
     names[tab.name] = true
-    tab.source = tab.source:gsub("^~/", function()
-      return home .. "/"
-    end)
-    assert(tab.source:sub(1, 1) == "/", "Use an absolute path or ~/ for your tab source")
+    tab.source = absolute(tab.source)
+    if tab.fallback then
+      tab.fallback = absolute(tab.fallback)
+    end
+    if tab.seed then
+      tab.seed = absolute(tab.seed)
+    end
   end
-  data = sources(tabs, root)
+  data = sources(tabs, root, windows)
 end
 
 local options = ...

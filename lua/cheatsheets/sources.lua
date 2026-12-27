@@ -19,12 +19,33 @@ local function read(path, max)
   return text, why
 end
 
--- Keep temporary files private and on the same filesystem as the destination.
-local function replace(path, previous, text)
+local function temporary(dir, windows)
+  local result, err
+  if windows then
+    local shell = os.getenv("SystemRoot") .. [[\System32\WindowsPowerShell\v1.0\powershell.exe]]
+    local create = [[$ErrorActionPreference = 'Stop'
+$name = '.prompts.' + [guid]::NewGuid().ToString('N')
+[IO.File]::Open($name, 'CreateNew', 'Write', 'None').Dispose()
+[Console]::Write($name)]]
+    result, err = rex.exec({ shell, "-NoProfile", "-NonInteractive", "-Command", create }, { cwd = dir })
+  else
+    result, err = rex.exec({ "mktemp", ".prompts.XXXXXXXX" }, { cwd = dir })
+  end
+  if not result or not result.ok then
+    return nil, result and result.stderr or err
+  end
+  local name = result.stdout:match("^(%.prompts%.%w+)[\r\n]*$")
+  if not name then
+    return nil, "Invalid temporary filename"
+  end
+  return dir .. name
+end
+
+local function replace(path, previous, text, windows)
   if #text > limit then
     return nil, "Prompts file too large"
   end
-  local dir = path:match("^(.+)/[^/]+$")
+  local dir, name = path:match("^(.*/)([^/]+)$")
   if not dir then
     return nil, "Invalid path"
   end
@@ -39,18 +60,14 @@ local function replace(path, previous, text)
     return nil, reason
   end
   for _, entry in ipairs(entries) do
-    if entry.link and path == dir .. "/" .. entry.name then
+    if entry.link and (entry.name == name or windows and entry.name:lower() == name:lower()) then
       return nil, "Edit the source of the symlink instead"
     end
   end
-  local temp, why = rex.exec({ "mktemp", dir .. "/.prompts.XXXXXXXX" })
-  if not temp then
+  local file, why = temporary(dir, windows)
+  if not file then
     return nil, why
   end
-  if not temp.ok then
-    return nil, temp.stderr
-  end
-  local file = temp.stdout:gsub("\n$", "")
   local ok, err = fs.write(file, text)
   if ok and (previous and read(path, limit) ~= previous or not previous and fs.exists(path)) then
     ok, err = nil, "File changed. Copy with Ctrl+Y before reopening."
@@ -94,7 +111,7 @@ local function guides(tab)
   return items, found
 end
 
-local function catalog(tabs)
+local function catalog(tabs, windows)
   local out = {}
   for _, tab in ipairs(tabs) do
     local entry = { name = tab.name, type = tab.type, prefix = tab.prefix, groups = tab.groups }
@@ -106,7 +123,7 @@ local function catalog(tabs)
         if tab.seed then
           local seed, err = read(tab.seed, limit)
           if seed then
-            local saved, why = replace(path, nil, seed)
+            local saved, why = replace(path, nil, seed, windows)
             if not saved then
               err = why
             end
@@ -128,10 +145,10 @@ local function catalog(tabs)
   return { tabs = out }
 end
 
-return function(tabs, root)
+return function(tabs, root, windows)
   return function(args)
     if args.op == "load" then
-      return catalog(tabs)
+      return catalog(tabs, windows)
     end
     for _, tab in ipairs(tabs) do
       if tab.name == args.name then
@@ -148,7 +165,7 @@ return function(tabs, root)
           return { text = text }
         elseif tab.type == "prompts" then
           if args.op == "save" and args.text then
-            local ok, err = replace(tab.source, args.previous, args.text)
+            local ok, err = replace(tab.source, args.previous, args.text, windows)
             if not ok then
               return { error = tostring(err) }
             end
